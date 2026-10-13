@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.90
+// @version      2.9.91
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -105,7 +105,7 @@
     ru: {
       loading: 'загрузка…',
       panelTitle: 'Тёмные темы',
-      panelSub: 'Night · Catppuccin · Breeze · Oblivion · Tango — нажмите для применения',
+      panelSub: 'Night · Catppuccin · Breeze · Oblivion · Tango · Brand — нажмите для применения',
       off: 'Светлая тема (выключить)',
       aria: 'Тема оформления',
       top: 'Наверх',
@@ -117,7 +117,7 @@
     en: {
       loading: 'loading…',
       panelTitle: 'Dark themes',
-      panelSub: 'Night · Catppuccin · Breeze · Oblivion · Tango — click to apply',
+      panelSub: 'Night · Catppuccin · Breeze · Oblivion · Tango · Brand — click to apply',
       off: 'Light theme (turn off)',
       aria: 'Colour theme',
       top: 'Back to top',
@@ -544,6 +544,39 @@
         codeOperator: '#56b6c2', codeLineno: '#939AA7', codeCursor: '#abb2bf',
         codeError: '#F68181'
       }
+    },
+
+    /* ----------------------------------------------------- Brand */
+    /* Официальная тёмная заглушка Stepik («Stepik временно недоступен»,
+     * страница отдаётся, пока платформа лежит): серо-зелёный графит #151816, панель #1d211e,
+     * фирменный зелёный #66cc66, красный #ff7b6e. Это та самая страница,
+     * которую Stepik отдаёт вместо /learn/courses, пока лежит. Недостающее
+     * — индиго акцент-2, синие ссылки, синтаксис кода — взято из Night
+     * с той же лестницей уровней яркости, а нейтральные серые — в тон
+     * графита заглушки (без синевы Night). */
+    'brand': {
+      name: 'Brand',
+      source: 'тёмная заглушка Stepik («временно недоступен»)',
+      desc: 'Серо-зелёный графит и фирменный зелёный заглушки «Stepik временно недоступен»',
+      descEn: 'Grey-green graphite and brand green of the Stepik outage page',
+      swatches: ['#151816', '#e9ece9', '#66cc66'],
+      sem: {
+        bg: '#151816', bgAlt: '#1a1f1c', panel: '#1d211e', panel2: '#262c28',
+        border: '#2f3530', border2: '#3b433d',
+        fg: '#e9ece9', fg2: '#a2aaa4', fg3: '#8a928d', fgMuted: '#6d7570', ink: '#111312',
+        accent: '#66cc66', accentBright: '#7ed67e', accentDark: '#288b28',
+        accent2: '#7888EE', accent2Bright: '#9BA8F5', accent2Dark: '#5B6EE2',
+        blue: '#56A4FF', blueBright: '#79C0FF', blueDark: '#4485ED', blueDeep: '#2E6BD4',
+        danger: '#ff7b6e', dangerDark: '#ED4E4E',
+        warning: '#FFD481', warningDark: '#F1A53C',
+        success: '#83D683', successDark: '#4F9D4F',
+        surface: '#1d211e', surface2: '#262c28', separator: '#2f3530', selection: '#1f2e20',
+        codeBg: '#181d1a', codeGutter: '#1d221f', codeFg: '#e3e7e3', codeBgLight: '#242a26',
+        codeComment: '#8a928d', codeKeyword: '#98a0e8', codeString: '#8fdc8f',
+        codeNumber: '#ffb86c', codeFunction: '#79c0ff', codeType: '#ffd481',
+        codeOperator: '#56a4ff', codeLineno: '#858d88', codeCursor: '#eef0ee',
+        codeError: '#ff7b6e'
+      }
     }
   };
 
@@ -799,7 +832,7 @@ ${SK} button.attempt-wrapper-button:not(.white):active {
    светлых тёмных темах это уже не проходит: #54ad54 по фону — 4,39:1 в
    Catppuccin Frappe и 4,51:1 в Tango, а на своём тёмном hover-е #288b28 и
    того меньше. Отдаём им акцент темы — он читается на фоне, панели и
-   панели-2 (4,98–11,81:1 на восьми темах), рамку — тем же акцентом, а при
+   панели-2 (4,98–11,81:1 на девяти темах), рамку — тем же акцентом, а при
    наведении подкладываем панель-2. Заблокированные варианты не трогаем: их
    красит общее правило для .is-outlined[disabled] (приглушённый текст). */
 ${SK} button.lesson__next-btn.is-outlined:not(:disabled):not([aria-disabled="true"]),
@@ -933,7 +966,7 @@ ${SK} .nav-menu {
    :transparent). Наш список значений доставал их только по наследованию от
    .nav-menu, а прямое стоковое объявление на вложенном <ul> сильнее, чем
    унаследованное: выбранный пункт подсписка оставался тёмно-зелёным на
-   панели (2,46–3,74:1, восемь тем). Поэтому вложенные списки в селекторе
+   панели (2,46–3,74:1, девять тем). Поэтому вложенные списки в селекторе
    указаны явно. */
 ${SK} .nav-menu,
 ${SK} .nav-menu .nav-menu__menu,
@@ -1111,7 +1144,7 @@ ${SK} .the-form-field__footnote {
    - панель position:sticky и прижата к низу шапки, поэтому в двух верхних
      углах (слева — прямо под логотипом) между панелью шапки и панелью меню
      проступал фон колонки: тёмные вырезы 12×12;
-   - в шести темах из восьми --sk-panel внутреннего списка темнее
+   - в шести темах из девяти --sk-panel внутреннего списка темнее
      --sk-surface-2 панели, и его квадратные углы торчали на скруглённой
      карточке — те самые «уголки» на /learn/courses;
    - клипить углы приходилось overflow-x:hidden, а сплошной
@@ -3022,7 +3055,7 @@ ${SK} .cm-meta { color: var(--sk-code-comment) !important; }
    .cm-bracket #997, .cm-header #00f, .cm-quote #090. Штатная ночная тема
    Stepik классы токенов не трогает, так что в тёмной теме они остаются
    невидимыми. Раскладываем их по тем же восьми цветам палитры кода —
-   контраст каждого проверен на канвасе во всех восьми темах (AA). */
+   контраст каждого проверен на канвасе во всех девяти темах (AA). */
 ${SK} .cm-builtin { color: var(--sk-code-function) !important; }
 ${SK} .cm-qualifier, ${SK} .cm-quote, ${SK} .cm-hr { color: var(--sk-code-comment) !important; }
 ${SK} .cm-bracket { color: var(--sk-code-fg) !important; }
@@ -3767,7 +3800,7 @@ ${SK} .horizontal-scroller__scroll-btn:active {
      кнопки под комментариями (синий на зелёном) 2,00 → 6,6
 
    Позже, в 2.9.85–2.9.86, тот же приём применён к оставшимся местам. Эти
-   замеры сделаны иначе: перебором всех восьми тем по фактическому фону
+   замеры сделаны иначе: перебором всех девяти тем по фактическому фону
    элемента, а не по панели Tango, — в скобках худшее из тем:
      .matching-quiz__item[data-drag-added]   1,03 → 12,61  (слот подсветки
         перетаскивания; текст шёл --sk-fg на акценте, отдан --sk-on-surface)
