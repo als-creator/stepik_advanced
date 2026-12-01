@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.91
+// @version      2.9.92
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -178,7 +178,7 @@
         danger: '#FF7A65', dangerDark: '#ED4E4E',
         warning: '#FFD481', warningDark: '#F1A53C',
         success: '#83D683',
-        onSurface: '#141525', selection: '#2E3140',
+        onSurface: '#141525', selection: '#4A4E70',
         codeBg: '#191B2A', codeGutter: '#202335', codeFg: '#E8E9F0',
         codeBgLight: '#262A3E',
         codeComment: '#9092A3', codeKeyword: '#98A0E8', codeString: '#8FDC8F',
@@ -291,7 +291,7 @@
         danger: '#FF8070', dangerDark: '#F05858',
         warning: '#FFD98C', warningDark: '#F5AF4A',
         success: '#8FDC8F',
-        onSurface: '#1A1B28', selection: '#33354B',
+        onSurface: '#1A1B28', selection: '#4E5278',
         codeBg: '#12131E', codeGutter: '#1A1C29', codeFg: '#EEEEF4',
         codeBgLight: '#222438',
         codeComment: '#8B8CA0', codeKeyword: '#A5ACF3', codeString: '#94E7A0',
@@ -481,7 +481,7 @@
         blue: '#3daee9', blueBright: '#56bdf4', blueDark: '#2980b9', blueDeep: '#1a5e8a',
         danger: '#da4453', dangerDark: '#e74c5a', warning: '#fdbc4b', warningDark: '#f67400',
         success: '#27ae60', successDark: '#1e8f4e',
-        surface: '#26292c', surface2: '#2f3338', separator: '#3f4347', selection: '#2d5c76',
+        surface: '#26292c', surface2: '#2f3338', separator: '#3f4347', selection: '#3A7392',
         codeBg: '#202225', codeGutter: '#292D31', codeFg: '#cfcfc2',
         codeBgLight: '#2F3339',
         codeComment: '#9A9C9C', codeKeyword: '#efc9a0', codeString: '#F67373',
@@ -506,7 +506,7 @@
         blue: '#729fcf', blueBright: '#87b5e0', blueDark: '#508ed8', blueDeep: '#3465a4',
         danger: '#e85848', dangerDark: '#f15b4a', warning: '#fce94f', warningDark: '#ce5c00',
         success: '#4e9a06', successDark: '#3a7804',
-        surface: '#242424', surface2: '#303434', separator: '#3c3a3a', selection: '#184880',
+        surface: '#242424', surface2: '#303434', separator: '#3c3a3a', selection: '#2A5EA0',
         codeBg: '#1A1919', codeGutter: '#222222', codeFg: '#d3d7c1',
         codeBgLight: '#2A2A2A',
         codeComment: '#53A506', codeKeyword: '#ffffff', codeString: '#edd400',
@@ -570,7 +570,7 @@
         danger: '#ff7b6e', dangerDark: '#ED4E4E',
         warning: '#FFD481', warningDark: '#F1A53C',
         success: '#83D683', successDark: '#4F9D4F',
-        surface: '#1d211e', surface2: '#262c28', separator: '#2f3530', selection: '#1f2e20',
+        surface: '#1d211e', surface2: '#262c28', separator: '#2f3530', selection: '#355038',
         codeBg: '#181d1a', codeGutter: '#1d221f', codeFg: '#e3e7e3', codeBgLight: '#242a26',
         codeComment: '#8a928d', codeKeyword: '#98a0e8', codeString: '#8fdc8f',
         codeNumber: '#ffb86c', codeFunction: '#79c0ff', codeType: '#ffd481',
