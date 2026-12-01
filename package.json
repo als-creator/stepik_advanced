@@ -1,6 +1,6 @@
 {
   "name": "stepik-dark-themes",
-  "version": "2.9.92",
+  "version": "2.9.93",
   "private": true,
   "description": "Вёрстка юзерскрипта тёмных тем для Stepik",
   "type": "module",
