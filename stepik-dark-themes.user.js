@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.96
+// @version      2.9.97
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -4361,14 +4361,18 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
 
   const SK_STATS_CSS = `
 #sk-stats-toggle {
-  position: fixed; top: 62px; right: 18px; z-index: 2147483643;
-  min-width: 46px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--sk-border, #45475a);
-  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: var(--sk-panel-2, #313244) !important; color: var(--sk-fg-2, #bac2de) !important;
-  box-shadow: 0 4px 16px rgba(0,0,0,.35); font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  transition: transform .15s ease, box-shadow .15s ease;
+  min-width: 34px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: transparent !important; color: var(--sk-fg-2, #bac2de) !important;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  white-space: nowrap; vertical-align: middle;
 }
-#sk-stats-toggle:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,.45); color: var(--sk-fg, #cdd6f4) !important; }
+#sk-stats-toggle:hover { background: var(--sk-panel-2, #313244) !important; color: var(--sk-fg, #cdd6f4) !important; border-color: var(--sk-border, #45475a) !important; }
+#sk-stats-toggle.sk-stats-fixed {
+  position: fixed; top: 62px; right: 18px; z-index: 2147483643;
+  border-color: var(--sk-border, #45475a) !important; background: var(--sk-panel-2, #313244) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+}
 #sk-stats-toggle svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
 #sk-stats-panel {
   position: fixed; top: 104px; right: 18px; z-index: 2147483646;
@@ -4558,6 +4562,7 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
     const btn = document.createElement('button');
     btn.id = 'sk-stats-toggle';
     btn.type = 'button';
+    btn.className = 'sk-stats-fixed';
     btn.setAttribute('aria-label', skT('statsAria'));
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H2V3h2v16zm3-2H5v-7h2v7zm5 0h-2V7h2v10zm5 0h-2v-4h2v4zm5 0h-2V5h2v12z"/></svg><span>Stats</span>';
 
@@ -4575,6 +4580,47 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       btn.setAttribute('aria-label', skT('statsAria'));
       btn.querySelector('span').textContent = skLang() === 'ru' ? 'Статистика' : 'Stats';
       skRenderStats(panel, state);
+    };
+
+    const placePanel = () => {
+      const r = btn.getBoundingClientRect();
+      const inNavbar = !btn.classList.contains('sk-stats-fixed') && r.width > 0 && r.height > 0;
+      if (inNavbar) {
+        const top = Math.max(8, r.bottom + 8);
+        const right = Math.max(8, window.innerWidth - r.right);
+        panel.style.top = top + 'px';
+        panel.style.right = right + 'px';
+        panel.style.left = 'auto';
+      } else {
+        panel.style.top = '104px';
+        panel.style.right = '18px';
+        panel.style.left = 'auto';
+      }
+    };
+
+    const findAnchor = () => {
+      return document.querySelector('.navbar__search-form')
+        || document.querySelector('.main-navbar .search-form')
+        || document.querySelector('.navbar .search-form')
+        || document.querySelector('form.navbar__search-form')
+        || document.querySelector('input.navbar__search-input');
+    };
+
+    const mountButton = () => {
+      if (btn.isConnected && !btn.classList.contains('sk-stats-fixed')) return true;
+      const anchor = findAnchor();
+      if (anchor) {
+        const target = anchor.classList && anchor.classList.contains('navbar__search-input') ? (anchor.closest('form') || anchor) : anchor;
+        const parent = target.parentNode;
+        if (parent) {
+          btn.classList.remove('sk-stats-fixed');
+          btn.style.marginRight = '8px';
+          btn.style.marginLeft = '8px';
+          parent.insertBefore(btn, target);
+          return true;
+        }
+      }
+      return false;
     };
 
     const load = async () => {
@@ -4597,10 +4643,14 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       const willOpen = panel.hidden;
       panel.hidden = !willOpen;
       if (willOpen) {
+        placePanel();
         render();
         await load();
       }
     });
+
+    window.addEventListener('resize', () => { if (!panel.hidden) placePanel(); }, { passive: true });
+    window.addEventListener('scroll', () => { if (!panel.hidden) placePanel(); }, { passive: true });
 
     document.addEventListener('click', (e) => {
       if (!panel.hidden && !e.target.closest('#sk-stats-toggle') && !e.target.closest('#sk-stats-panel')) {
@@ -4612,9 +4662,22 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       const head = document.head || document.documentElement;
       if (!document.getElementById('sk-stats-css')) head.appendChild(style);
       const root = document.body || document.documentElement;
-      root.appendChild(btn);
-      root.appendChild(panel);
+      if (!btn.isConnected) root.appendChild(btn);
+      if (!panel.isConnected) root.appendChild(panel);
       render();
+      mountButton();
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        if (!btn.isConnected) {
+          const root = document.body || document.documentElement;
+          root.appendChild(btn);
+          btn.classList.add('sk-stats-fixed');
+        }
+        const ok = mountButton();
+        if (ok && tries > 20) clearInterval(timer);
+        if (tries > 120) clearInterval(timer);
+      }, 1000);
     };
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   }
