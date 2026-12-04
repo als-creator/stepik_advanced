@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.97
+// @version      2.9.98
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -4451,9 +4451,9 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
     if (!user || !user.id) throw new Error('no-user');
 
     const [certs, userCourses, grades] = await Promise.all([
-      skApiGetAll('/api/certificates?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-issue_date', 'certificates', 20),
-      skApiGetAll('/api/user-courses?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-last_viewed', 'user-courses', 20),
-      skApiGetAll('/api/course-grades?user=' + encodeURIComponent(user.id) + '&page_size=100', 'course-grades', 20).catch(() => []),
+      skApiGetAll('/api/certificates?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-issue_date', 'certificates', 100),
+      skApiGetAll('/api/user-courses?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-last_viewed', 'user-courses', 100),
+      skApiGetAll('/api/course-grades?user=' + encodeURIComponent(user.id) + '&page_size=100', 'course-grades', 100).catch(() => []),
     ]);
 
     const gradeByCourse = new Map();
