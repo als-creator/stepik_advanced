@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.98
+// @version      2.9.99
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -4369,7 +4369,7 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
 }
 #sk-stats-toggle:hover { background: var(--sk-panel-2, #313244) !important; color: var(--sk-fg, #cdd6f4) !important; border-color: var(--sk-border, #45475a) !important; }
 #sk-stats-toggle.sk-stats-fixed {
-  position: fixed; top: 62px; right: 18px; z-index: 2147483643;
+  position: fixed; top: 62px; left: 18px; right: auto; z-index: 2147483643;
   border-color: var(--sk-border, #45475a) !important; background: var(--sk-panel-2, #313244) !important;
   box-shadow: 0 4px 16px rgba(0,0,0,.35);
 }
@@ -4593,8 +4593,8 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
         panel.style.left = 'auto';
       } else {
         panel.style.top = '104px';
-        panel.style.right = '18px';
-        panel.style.left = 'auto';
+        panel.style.left = '18px';
+        panel.style.right = 'auto';
       }
     };
 
@@ -4614,8 +4614,10 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
         const parent = target.parentNode;
         if (parent) {
           btn.classList.remove('sk-stats-fixed');
-          btn.style.marginRight = '8px';
-          btn.style.marginLeft = '8px';
+          btn.style.margin = '0 8px';
+          btn.style.alignSelf = 'center';
+          btn.style.borderColor = 'var(--sk-border, #45475a)';
+          btn.style.background = 'transparent';
           parent.insertBefore(btn, target);
           return true;
         }
