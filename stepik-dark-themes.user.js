@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.93
+// @version      2.9.94
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -3029,6 +3029,12 @@ ${SK} .code-editor-header,
 ${SK} .split-view__tabs {
   background-color: var(--sk-panel-2) !important;
   border-color: var(--sk-border) !important;
+}
+${SK} .code-editor-header,
+${SK} .code-editor-header button,
+${SK} .code-editor-header .svg-icon,
+${SK} .code-editor-header svg {
+  color: var(--sk-fg-2) !important;
 }
 ${SK} .CodeMirror-gutters { background-color: var(--sk-code-gutter) !important; border-right-color: var(--sk-border) !important; }
 ${SK} .CodeMirror-linenumber { color: var(--sk-code-lineno) !important; }
