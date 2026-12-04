@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.95
+// @version      2.9.96
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -4420,6 +4420,22 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       });
   }
 
+  async function skApiGetAll(path, key, maxPages) {
+    const out = [];
+    const limit = maxPages || 20;
+    let page = 1;
+    let sep = path.indexOf('?') === -1 ? '?' : '&';
+    while (page <= limit) {
+      const data = await skApiGet(path + sep + 'page=' + page);
+      const items = (data && data[key]) || [];
+      for (let i = 0; i < items.length; i++) out.push(items[i]);
+      const meta = data && data.meta;
+      if (!meta || !meta.has_next || items.length === 0) break;
+      page += 1;
+    }
+    return out;
+  }
+
   function skPickCourseTitle(course) {
     if (!course) return '';
     return course.title || course.title_en || course.slug || ('#' + course.id);
@@ -4430,16 +4446,11 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
     const user = me && me.users && me.users[0];
     if (!user || !user.id) throw new Error('no-user');
 
-    const [certRes, ucRes, gradesRes] = await Promise.all([
-      skApiGet('/api/certificates?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100&order=-issue_date'),
-      skApiGet('/api/user-courses?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100&order=-last_viewed'),
-      skApiGet('/api/course-grades?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100').catch(() => null),
+    const [certs, userCourses, grades] = await Promise.all([
+      skApiGetAll('/api/certificates?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-issue_date', 'certificates', 20),
+      skApiGetAll('/api/user-courses?user=' + encodeURIComponent(user.id) + '&page_size=100&order=-last_viewed', 'user-courses', 20),
+      skApiGetAll('/api/course-grades?user=' + encodeURIComponent(user.id) + '&page_size=100', 'course-grades', 20).catch(() => []),
     ]);
-
-    const certs = (certRes && certRes.certificates) || [];
-    const userCourses = (ucRes && (ucRes['user-courses'] || ucRes.user_courses || ucRes.userCourses)) || [];
-    const embeddedCourses = (ucRes && ucRes.courses) || [];
-    const grades = (gradesRes && (gradesRes['course-grades'] || gradesRes.course_grades || gradesRes.courseGrades)) || [];
 
     const gradeByCourse = new Map();
     grades.forEach((g) => { if (g && g.course != null) gradeByCourse.set(String(g.course), g); });
@@ -4450,18 +4461,17 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       if (id != null && !courseIds.includes(String(id))) courseIds.push(String(id));
     });
 
-    let courses = embeddedCourses.slice();
-    const known = new Set(courses.map((c) => String(c && c.id)));
-    const missing = courseIds.filter((id) => !known.has(String(id)));
-    if (missing.length > 0) {
-      const q = missing.slice(0, 100).map((id) => 'ids[]=' + encodeURIComponent(id)).join('&');
+    const courseById = new Map();
+    const missing = courseIds.slice();
+    for (let i = 0; i < missing.length; i += 100) {
+      const chunk = missing.slice(i, i + 100);
+      const q = chunk.map((id) => 'ids[]=' + encodeURIComponent(id)).join('&');
       try {
         const cr = await skApiGet('/api/courses?' + q);
-        if (cr && cr.courses) courses = courses.concat(cr.courses);
+        const courses = (cr && cr.courses) || [];
+        courses.forEach((c) => { if (c && c.id != null) courseById.set(String(c.id), c); });
       } catch (e) { /* noop */ }
     }
-    const courseById = new Map();
-    courses.forEach((c) => { if (c && c.id != null) courseById.set(String(c.id), c); });
 
     const items = courseIds.map((id) => {
       const c = courseById.get(String(id));
@@ -4471,7 +4481,7 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       return {
         id: id,
         title: skPickCourseTitle(c) || ('Course #' + id),
-        url: c && c.slug ? ('https://stepik.org/course/' + c.id) : ('https://stepik.org/course/' + id),
+        url: 'https://stepik.org/course/' + id,
         passed: passed,
         score: score,
       };
@@ -4479,7 +4489,7 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
 
     const passedCount = grades.length > 0
       ? grades.filter((g) => g && g.is_passed).length
-      : items.filter((it) => it.passed).length;
+      : 0;
     const inProgressCount = Math.max(0, userCourses.length - passedCount);
     const distinctionCount = certs.filter((c) => c && (c.is_with_distinction || c.type === 'distinction')).length;
 
@@ -4496,7 +4506,6 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
       items: items,
     };
   }
-
   function skRenderStats(panel, state) {
     if (!panel) return;
     const t = (k) => skT(k);
