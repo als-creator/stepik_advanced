@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_dark_themes
-// @version      2.9.94
+// @version      2.9.95
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_dark_themes/main/stepik-dark-themes.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -113,6 +113,20 @@
       embedOff: 'Вернуть вставку как есть',
       title: (n) => `Тема: ${n} — клик для смены`,
       titleOff: 'Тема: выключена — клик для смены',
+      statsTitle: 'Моя статистика',
+      statsAria: 'Статистика пользователя',
+      statsLoading: 'Загружаю статистику…',
+      statsError: 'Не удалось загрузить статистику',
+      statsCompleted: 'Пройдено курсов',
+      statsCertificates: 'Сертификатов',
+      statsInProgress: 'В процессе',
+      statsCourses: 'Курсы',
+      statsEmpty: 'Нет данных',
+      statsOpenProfile: 'Открыть профиль',
+      statsSolvedSteps: 'Решено шагов',
+      statsKnowledge: 'Знания',
+      statsWithDistinction: 'с отличием',
+      statsScore: 'балл',
     },
     en: {
       loading: 'loading…',
@@ -125,6 +139,20 @@
       embedOff: 'Restore the embed',
       title: (n) => `Theme: ${n} — click to change`,
       titleOff: 'Theme: off — click to change',
+      statsTitle: 'My stats',
+      statsAria: 'User statistics',
+      statsLoading: 'Loading stats…',
+      statsError: 'Could not load stats',
+      statsCompleted: 'Completed courses',
+      statsCertificates: 'Certificates',
+      statsInProgress: 'In progress',
+      statsCourses: 'Courses',
+      statsEmpty: 'No data',
+      statsOpenProfile: 'Open profile',
+      statsSolvedSteps: 'Solved steps',
+      statsKnowledge: 'Knowledge',
+      statsWithDistinction: 'with distinction',
+      statsScore: 'score',
     },
   };
 
@@ -4328,6 +4356,261 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
   }
 
   /* ============================================================
+   *  Статистика пользователя (панель под аватаром справа сверху)
+   * ============================================================ */
+
+  const SK_STATS_CSS = `
+#sk-stats-toggle {
+  position: fixed; top: 62px; right: 18px; z-index: 2147483643;
+  min-width: 46px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--sk-border, #45475a);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--sk-panel-2, #313244) !important; color: var(--sk-fg-2, #bac2de) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35); font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+#sk-stats-toggle:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,.45); color: var(--sk-fg, #cdd6f4) !important; }
+#sk-stats-toggle svg { width: 16px; height: 16px; fill: currentColor; flex: 0 0 auto; }
+#sk-stats-panel {
+  position: fixed; top: 104px; right: 18px; z-index: 2147483646;
+  width: 360px; max-width: calc(100vw - 32px); max-height: min(70vh, 560px); overflow-y: auto;
+  background: var(--sk-panel, #181825) !important; color: var(--sk-fg, #cdd6f4) !important;
+  border: 1px solid var(--sk-border, #45475a) !important; border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.5); padding: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+#sk-stats-panel[hidden] { display: none !important; }
+#sk-stats-panel h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--sk-fg, #cdd6f4) !important; }
+#sk-stats-panel .sk-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+#sk-stats-panel .sk-stats-card { background: var(--sk-panel-2, #313244) !important; border: 1px solid var(--sk-border, #45475a) !important; border-radius: 10px; padding: 10px 8px; text-align: center; }
+#sk-stats-panel .sk-stats-num { display: block; font-size: 20px; font-weight: 700; color: var(--sk-accent, #a6e3a1) !important; line-height: 1.1; }
+#sk-stats-panel .sk-stats-label { display: block; margin-top: 4px; font-size: 11px; color: var(--sk-fg-3-text, #9b9cb4) !important; line-height: 1.25; }
+#sk-stats-panel .sk-stats-sub { display: block; margin-top: 3px; font-size: 10px; color: var(--sk-fg-3-text, #9b9cb4) !important; line-height: 1.2; }
+#sk-stats-panel .sk-stats-status { font-size: 13px; color: var(--sk-fg-2, #bac2de) !important; padding: 8px 0; }
+#sk-stats-panel .sk-stats-status.sk-stats-error { color: var(--sk-danger, #f38ba8) !important; }
+#sk-stats-panel .sk-stats-section-title { margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: var(--sk-fg-2, #bac2de) !important; text-transform: uppercase; letter-spacing: .03em; }
+#sk-stats-panel .sk-stats-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#sk-stats-panel .sk-stats-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--sk-border, #45475a) !important; }
+#sk-stats-panel .sk-stats-item:last-child { border-bottom: none; padding-bottom: 0; }
+#sk-stats-panel .sk-stats-course { color: var(--sk-fg, #cdd6f4) !important; font-size: 13px; line-height: 1.35; text-decoration: none; min-width: 0; }
+#sk-stats-panel a.sk-stats-course:hover { color: var(--sk-blue, #89b4fa) !important; text-decoration: underline; }
+#sk-stats-panel .sk-stats-meta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#sk-stats-panel .sk-stats-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--sk-panel, #181825) !important; color: var(--sk-fg-3-text, #9b9cb4) !important; border: 1px solid var(--sk-border, #45475a) !important; white-space: nowrap; }
+#sk-stats-panel .sk-stats-badge.is-done { color: var(--sk-success, #a6e3a1) !important; border-color: color-mix(in srgb, var(--sk-success, #a6e3a1) 45%, transparent) !important; }
+#sk-stats-panel .sk-stats-score { font-size: 11px; color: var(--sk-fg-3-text, #9b9cb4) !important; white-space: nowrap; }
+#sk-stats-panel .sk-stats-footer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sk-border, #45475a) !important; }
+#sk-stats-panel .sk-stats-link { color: var(--sk-blue, #89b4fa) !important; font-size: 12px; text-decoration: none; }
+#sk-stats-panel .sk-stats-link:hover { text-decoration: underline; }
+`;
+
+  function skEscapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function skApiGet(path) {
+    return fetch(path, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  function skPickCourseTitle(course) {
+    if (!course) return '';
+    return course.title || course.title_en || course.slug || ('#' + course.id);
+  }
+
+  async function skLoadUserStats() {
+    const me = await skApiGet('/api/stepics/1');
+    const user = me && me.users && me.users[0];
+    if (!user || !user.id) throw new Error('no-user');
+
+    const [certRes, ucRes, gradesRes] = await Promise.all([
+      skApiGet('/api/certificates?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100&order=-issue_date'),
+      skApiGet('/api/user-courses?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100&order=-last_viewed'),
+      skApiGet('/api/course-grades?user=' + encodeURIComponent(user.id) + '&page=1&page_size=100').catch(() => null),
+    ]);
+
+    const certs = (certRes && certRes.certificates) || [];
+    const userCourses = (ucRes && (ucRes['user-courses'] || ucRes.user_courses || ucRes.userCourses)) || [];
+    const embeddedCourses = (ucRes && ucRes.courses) || [];
+    const grades = (gradesRes && (gradesRes['course-grades'] || gradesRes.course_grades || gradesRes.courseGrades)) || [];
+
+    const gradeByCourse = new Map();
+    grades.forEach((g) => { if (g && g.course != null) gradeByCourse.set(String(g.course), g); });
+
+    const courseIds = [];
+    userCourses.forEach((uc) => {
+      const id = uc && (uc.course || uc.course_id);
+      if (id != null && !courseIds.includes(String(id))) courseIds.push(String(id));
+    });
+
+    let courses = embeddedCourses.slice();
+    const known = new Set(courses.map((c) => String(c && c.id)));
+    const missing = courseIds.filter((id) => !known.has(String(id)));
+    if (missing.length > 0) {
+      const q = missing.slice(0, 100).map((id) => 'ids[]=' + encodeURIComponent(id)).join('&');
+      try {
+        const cr = await skApiGet('/api/courses?' + q);
+        if (cr && cr.courses) courses = courses.concat(cr.courses);
+      } catch (e) { /* noop */ }
+    }
+    const courseById = new Map();
+    courses.forEach((c) => { if (c && c.id != null) courseById.set(String(c.id), c); });
+
+    const items = courseIds.map((id) => {
+      const c = courseById.get(String(id));
+      const g = gradeByCourse.get(String(id));
+      const passed = !!(g && g.is_passed);
+      const score = g && typeof g.score === 'number' ? g.score : null;
+      return {
+        id: id,
+        title: skPickCourseTitle(c) || ('Course #' + id),
+        url: c && c.slug ? ('https://stepik.org/course/' + c.id) : ('https://stepik.org/course/' + id),
+        passed: passed,
+        score: score,
+      };
+    });
+
+    const passedCount = grades.length > 0
+      ? grades.filter((g) => g && g.is_passed).length
+      : items.filter((it) => it.passed).length;
+    const inProgressCount = Math.max(0, userCourses.length - passedCount);
+    const distinctionCount = certs.filter((c) => c && (c.is_with_distinction || c.type === 'distinction')).length;
+
+    return {
+      userId: user.id,
+      profileUrl: 'https://stepik.org/users/' + user.id,
+      solvedSteps: typeof user.solved_steps_count === 'number' ? user.solved_steps_count : null,
+      knowledge: typeof user.knowledge === 'number' ? user.knowledge : null,
+      knowledgeRank: user.knowledge_rank != null ? user.knowledge_rank : null,
+      certificatesCount: certs.length,
+      distinctionCount: distinctionCount,
+      passedCount: passedCount,
+      inProgressCount: inProgressCount,
+      items: items,
+    };
+  }
+
+  function skRenderStats(panel, state) {
+    if (!panel) return;
+    const t = (k) => skT(k);
+    if (state.loading) {
+      panel.innerHTML = '<h3>' + skEscapeHtml(t('statsTitle')) + '</h3><div class="sk-stats-status">' + skEscapeHtml(t('statsLoading')) + '</div>';
+      return;
+    }
+    if (state.error) {
+      panel.innerHTML = '<h3>' + skEscapeHtml(t('statsTitle')) + '</h3><div class="sk-stats-status sk-stats-error">' + skEscapeHtml(t('statsError')) + '</div>';
+      return;
+    }
+    const d = state.data;
+    if (!d) {
+      panel.innerHTML = '<h3>' + skEscapeHtml(t('statsTitle')) + '</h3><div class="sk-stats-status">' + skEscapeHtml(t('statsEmpty')) + '</div>';
+      return;
+    }
+    const itemsHtml = d.items.length
+      ? '<div class="sk-stats-section-title">' + skEscapeHtml(t('statsCourses')) + '</div><ul class="sk-stats-list">' +
+        d.items.map((it) => {
+          const badge = it.passed
+            ? '<span class="sk-stats-badge is-done">' + skEscapeHtml(t('statsCompleted')) + '</span>'
+            : '<span class="sk-stats-badge">' + skEscapeHtml(t('statsInProgress')) + '</span>';
+          const score = it.score != null ? '<span class="sk-stats-score">' + skEscapeHtml(t('statsScore')) + ': ' + skEscapeHtml(String(it.score)) + '</span>' : '';
+          return '<li class="sk-stats-item"><a class="sk-stats-course" href="' + skEscapeHtml(it.url) + '" target="_blank" rel="noopener noreferrer">' + skEscapeHtml(it.title) + '</a><div class="sk-stats-meta">' + badge + score + '</div></li>';
+        }).join('') + '</ul>'
+      : '<div class="sk-stats-status">' + skEscapeHtml(t('statsEmpty')) + '</div>';
+
+    const certSub = d.distinctionCount > 0
+      ? '<span class="sk-stats-sub">' + skEscapeHtml(String(d.distinctionCount)) + ' ' + skEscapeHtml(t('statsWithDistinction')) + '</span>'
+      : '';
+    const knowledgeVal = d.knowledge != null ? String(d.knowledge) : '—';
+    const knowledgeSub = d.knowledgeRank != null ? '<span class="sk-stats-sub">#' + skEscapeHtml(String(d.knowledgeRank)) + '</span>' : '';
+    const solvedVal = d.solvedSteps != null ? String(d.solvedSteps) : '—';
+
+    panel.innerHTML =
+      '<h3>' + skEscapeHtml(t('statsTitle')) + '</h3>' +
+      '<div class="sk-stats-grid">' +
+        '<div class="sk-stats-card"><span class="sk-stats-num">' + skEscapeHtml(solvedVal) + '</span><span class="sk-stats-label">' + skEscapeHtml(t('statsSolvedSteps')) + '</span></div>' +
+        '<div class="sk-stats-card"><span class="sk-stats-num">' + skEscapeHtml(knowledgeVal) + '</span><span class="sk-stats-label">' + skEscapeHtml(t('statsKnowledge')) + '</span>' + knowledgeSub + '</div>' +
+        '<div class="sk-stats-card"><span class="sk-stats-num">' + skEscapeHtml(String(d.certificatesCount)) + '</span><span class="sk-stats-label">' + skEscapeHtml(t('statsCertificates')) + '</span>' + certSub + '</div>' +
+        '<div class="sk-stats-card"><span class="sk-stats-num">' + skEscapeHtml(String(d.inProgressCount)) + '</span><span class="sk-stats-label">' + skEscapeHtml(t('statsInProgress')) + '</span></div>' +
+      '</div>' +
+      itemsHtml +
+      '<div class="sk-stats-footer"><a class="sk-stats-link" href="' + skEscapeHtml(d.profileUrl) + '" target="_blank" rel="noopener noreferrer">' + skEscapeHtml(t('statsOpenProfile')) + '</a></div>';
+  }
+
+  function ensureStatsWidget() {
+    if (document.getElementById('sk-stats-toggle')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'sk-stats-toggle';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', skT('statsAria'));
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H2V3h2v16zm3-2H5v-7h2v7zm5 0h-2V7h2v10zm5 0h-2v-4h2v4zm5 0h-2V5h2v12z"/></svg><span>Stats</span>';
+
+    const panel = document.createElement('div');
+    panel.id = 'sk-stats-panel';
+    panel.hidden = true;
+
+    const style = document.createElement('style');
+    style.id = 'sk-stats-css';
+    style.textContent = SK_STATS_CSS;
+
+    const state = { loading: false, loaded: false, error: null, data: null };
+
+    const render = () => {
+      btn.setAttribute('aria-label', skT('statsAria'));
+      btn.querySelector('span').textContent = skLang() === 'ru' ? 'Статистика' : 'Stats';
+      skRenderStats(panel, state);
+    };
+
+    const load = async () => {
+      if (state.loading || state.loaded) return;
+      state.loading = true;
+      state.error = null;
+      render();
+      try {
+        state.data = await skLoadUserStats();
+        state.loaded = true;
+      } catch (e) {
+        state.error = e;
+      } finally {
+        state.loading = false;
+        render();
+      }
+    };
+
+    btn.addEventListener('click', async () => {
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      if (willOpen) {
+        render();
+        await load();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !e.target.closest('#sk-stats-toggle') && !e.target.closest('#sk-stats-panel')) {
+        panel.hidden = true;
+      }
+    });
+
+    const mount = () => {
+      const head = document.head || document.documentElement;
+      if (!document.getElementById('sk-stats-css')) head.appendChild(style);
+      const root = document.body || document.documentElement;
+      root.appendChild(btn);
+      root.appendChild(panel);
+      render();
+    };
+    if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  }
+
+  /* ============================================================
    *  Запуск
    * ============================================================ */
 
@@ -4811,6 +5094,7 @@ ${SK} .form-radio, ${SK} .modal-dialog .modal-dialog-bg { color: var(--sk-fg) !i
   function init() {
     applyTheme(currentTheme(), true);
     ensurePicker();
+    ensureStatsWidget();
     /* Пререндер оболочки уже в DOM — правим инлайн-цвета сразу, не дожидаясь
      * первого тика. */
     try { skFixEditors(); skFixInlineColors(); skFixCovers(); skFixEmbeds(); } catch (e) { /* noop */ }
