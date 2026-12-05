@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = join(ROOT, 'stepik-dark-themes.user.js');
+const SCRIPT = join(ROOT, 'stepik-advanced.user.js');
 const JSON_OUT = process.argv.includes('--json');
 
 const errors = [];
@@ -103,7 +103,7 @@ if (!metaMatch) {
     }
     /* Владелец и имя репозитория в адресе должны совпадать с @namespace —
        иначе одно из двух устарело (так уже было: @namespace указывал на
-       несуществующий als/stepik-dark-themes). */
+       несуществующий als/stepik-advanced). */
     const ns = field('namespace') || '';
     const nsSlug = ns.replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
     const urlSlug = (url.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//) || [])[1] || '';
@@ -283,8 +283,8 @@ try {
    версию можно переустановить, поэтому откат нумерации ломает историю. */
 const latestTag = git(['tag', '--list', 'v*', '--sort=-v:refname']).split('\n')[0] || '';
 const scriptChanged =
-  git(['diff', '--name-only', '--cached']).split('\n').includes('stepik-dark-themes.user.js') ||
-  git(['diff', '--name-only']).split('\n').includes('stepik-dark-themes.user.js') ||
+  git(['diff', '--name-only', '--cached']).split('\n').includes('stepik-advanced.user.js') ||
+  git(['diff', '--name-only']).split('\n').includes('stepik-advanced.user.js') ||
   !latestTag;
 
 if (latestTag && scriptChanged) {
@@ -486,7 +486,7 @@ if (JSDOM) {
 /* ------------------------------------------------- итог */
 
 const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
-console.log('\n  Проверка ' + pad('stepik-dark-themes.user.js', 30) + '@' + (globalThis.__version || '?') + '\n');
+console.log('\n  Проверка ' + pad('stepik-advanced.user.js', 30) + '@' + (globalThis.__version || '?') + '\n');
 notes.forEach((n) => console.log('  ok    ' + n));
 warnings.forEach((w) => console.log('  warn  ' + w));
 errors.forEach((e) => console.log('  FAIL  ' + e));

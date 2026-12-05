@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SCRIPT = join(ROOT, 'stepik-dark-themes.user.js');
+const SCRIPT = join(ROOT, 'stepik-advanced.user.js');
 const PKG = join(ROOT, 'package.json');
 
 const C = {
@@ -165,7 +165,7 @@ try {
   ${C.red}Версия ${version} не прошла проверку — номер уже поднят в файлах,${C.reset}
   ${C.red}но ничего не закоммичено.${C.reset} Исправьте скрипт и запустите проверку снова:
   ${C.dim}  node tools/check.mjs${C.reset}
-  ${C.red}Откатить номер:${C.reset} git checkout -- stepik-dark-themes.user.js package.json
+  ${C.red}Откатить номер:${C.reset} git checkout -- stepik-advanced.user.js package.json
 `);
   process.exit(1);
 }
