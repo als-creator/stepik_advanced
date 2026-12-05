@@ -1,19 +1,19 @@
-# Stepik Dark Themes — Night, Catppuccin, Breeze, Oblivion, Tango, Brand
+# Stepik Advanced — тёмные темы + дополнительные функции
 
-Юзерскрипт для [Tampermonkey](https://www.tampermonkey.net/) (и Violentmonkey / Greasemonkey),
-который добавляет на **stepik.org** несколько тёмных тем оформления:
+Юзерскрипт для Tampermonkey (и Violentmonkey / Greasemonkey), который добавляет
+на **stepik.org** тёмные темы оформления и полезные функции.
+
+## Темы
 
 - **Night** — точная ночная тема сайта (`body[data-theme="night"]`, токены
   `--theme-color-*`); тема по умолчанию;
 - **Night Deep** — те же цвета, но канвас темнее и контрастнее;
-- **Catppuccin** (Mocha, Macchiato, Frappe) — серия тёмных тем Catppuccin;
-- **Breeze Dark** — тёмная схема редактора (KSyntaxHighlighting),
-  акцент `#3daee9`;
-- **Oblivion** — классическая тёмная схема (адаптация из GtkSourceView);
-- **Tango** — графитовый канвас `#2e3436`, шоколадный `#e9b96e`
-  (цвет меню linux.org.ru) и небесно-синий `#729fcf` акценты;
-- **Brand** — серо-зелёный графит `#151816` и фирменный зелёный `#66cc66`
-  с тёмной заглушки Stepik «временно недоступен».
+- **Catppuccin** (Mocha, Macchiato, Frappe);
+- **Breeze Dark** — акцент `#3daee9`;
+- **Oblivion**;
+- **Tango** — графитовый канвас `#2e3436`, шоколадный `#e9b96e` и небесно-синий
+  `#729fcf` акценты;
+- **Brand** — серо-зелёный графит `#151816` и фирменный зелёный `#66cc66`.
 
 ## Установка
 
