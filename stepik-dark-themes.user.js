@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_advanced
-// @version      2.9.106
+// @version      2.9.107
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -2276,6 +2276,36 @@ ${SK} .toc-component .toggle__section-deadlines:after {
 ${SK} .toc-syllabus-section__time-info time:hover {
   color: var(--sk-fg) !important;
 }
+/* Содержимое раздела/уроков в программе курса: сток даёт белый фон
+   внутренним контейнерам. Ставим тёмный фон с фолбэком на --sk-bg-alt. */
+${SK} .syllabus__section-content,
+${SK} .course-syllabus__section-content,
+${SK} .syllabus-section__content,
+${SK} .toc-syllabus-section__content,
+${SK} .toc-syllabus-section .toggle__content,
+${SK} .toc-component .toggle__content,
+${SK} [class*="syllabus"] [class*="section-content"],
+${SK} [class*="course-syllabus"] [class*="section-content"] {
+  background-color: var(--sk-panel, var(--sk-bg-alt, #1e1e2e)) !important;
+  color: var(--sk-fg) !important;
+}
+/* Строки уроков/юнитов внутри раздела (в том числе закрытые). */
+${SK} .syllabus__lesson,
+${SK} .syllabus__unit,
+${SK} .syllabus-unit,
+${SK} .syllabus-lesson,
+${SK} .course-syllabus__lesson,
+${SK} .course-syllabus__unit,
+${SK} .toc-unit,
+${SK} .toc-lesson,
+${SK} [class*="syllabus"] [class*="lesson"],
+${SK} [class*="syllabus"] [class*="unit"],
+${SK} [class*="course-syllabus"] [class*="lesson"],
+${SK} [class*="course-syllabus"] [class*="unit"] {
+  background-color: var(--sk-bg-alt, var(--sk-panel, #1e1e2e)) !important;
+  color: var(--sk-fg) !important;
+  border-color: var(--sk-border) !important;
+}
 /* <meter> (полоса прогресса под названием курса): сток рисует трек белым
    (--meter-background:#fff) — на тёмном фоне выглядит второй светлой
    линией. Красим трек и заливку токенами темы. */
@@ -3038,7 +3068,10 @@ ${SK} .table-quiz {
 ${SK} .CodeMirror, ${SK} .code-editor, ${SK} .editor-with-runner,
 ${SK} .editor-with-runner__editor, ${SK} .code-editor-quiz__editor,
 ${SK} .html-quiz__code-editor, ${SK} .html-quiz__code-editor .CodeMirror,
-${SK} .split-view__left {
+${SK} .split-view__left,
+${SK} .attempt-wrapper .CodeMirror,
+${SK} .attempt-wrapper .CodeMirror-scroll,
+${SK} .attempt-wrapper .code-editor {
   background-color: var(--sk-code-bg-light) !important;
   color: var(--sk-code-fg) !important;
 }
@@ -3046,6 +3079,60 @@ ${SK} .split-view__right, ${SK} .split-view__actions-panel,
 ${SK} .code-runner, ${SK} .code-runner__hints {
   background-color: var(--sk-code-bg) !important;
   color: var(--sk-code-fg) !important;
+}
+${SK} .code-runner__console,
+${SK} .code-runner__output,
+${SK} .code-runner__input,
+${SK} .code-runner__test-cases,
+${SK} .run-console,
+${SK} .run-console__input,
+${SK} .run-console__output,
+${SK} .code-editor__footer,
+${SK} .editor-with-runner__footer,
+${SK} .attempt__console,
+${SK} .attempt__output,
+${SK} .code-runner textarea,
+${SK} .run-console textarea,
+${SK} [class*="code-runner__"],
+${SK} [class*="run-console"] {
+  background-color: var(--sk-code-bg, var(--sk-bg-alt, #1e1e2e)) !important;
+  color: var(--sk-code-fg, var(--sk-fg, #eee)) !important;
+  border-color: var(--sk-border) !important;
+}
+${SK} .code-runner button.st-button_style_none,
+${SK} .editor-with-runner button.st-button_style_none,
+${SK} .split-view button.st-button_style_none,
+${SK} .attempt-wrapper button.st-button_style_none,
+${SK} .code-editor button.st-button_style_none {
+  background-color: transparent !important;
+  color: var(--sk-fg-2) !important;
+}
+${SK} .code-runner .rendered-html__scroll,
+${SK} .code-runner .rendered-html-outer-scroll,
+${SK} .code-runner [class*="rendered-html"][class*="scroll"],
+${SK} .code-runner [class*="rendered-html"],
+${SK} .editor-with-runner [class*="rendered-html"],
+${SK} .attempt-wrapper [class*="rendered-html"],
+${SK} .split-view [class*="rendered-html"] {
+  background-color: var(--sk-code-bg, var(--sk-bg-alt, #1e1e2e)) !important;
+  color: var(--sk-code-fg, var(--sk-fg, #eee)) !important;
+}
+${SK} .code-runner,
+${SK} .code-runner *:not(button):not(a):not(svg):not(path):not(.CodeMirror-cursor):not(.CodeMirror-selected) {
+  scrollbar-color: var(--sk-border-2, #666) var(--sk-code-bg, #1e1e2e);
+}
+${SK} .code-runner ::-webkit-scrollbar,
+${SK} [class*="rendered-html"] ::-webkit-scrollbar {
+  background: var(--sk-code-bg, #1e1e2e) !important;
+}
+${SK} .code-runner ::-webkit-scrollbar-thumb,
+${SK} [class*="rendered-html"] ::-webkit-scrollbar-thumb {
+  background: var(--sk-border-2, #666) !important;
+  border-color: var(--sk-code-bg, #1e1e2e) !important;
+}
+${SK} .code-runner ::-webkit-scrollbar-corner,
+${SK} [class*="rendered-html"] ::-webkit-scrollbar-corner {
+  background: var(--sk-code-bg, #1e1e2e) !important;
 }
 /* Шапка редактора (.code-editor-header) и полоса вкладок
    (.split-view__tabs): сток красит их --theme-color-bg-level-01, а в
@@ -3064,7 +3151,15 @@ ${SK} .code-editor-header .svg-icon,
 ${SK} .code-editor-header svg {
   color: var(--sk-fg-2) !important;
 }
-${SK} .CodeMirror-gutters { background-color: var(--sk-code-gutter) !important; border-right-color: var(--sk-border) !important; }
+${SK} .CodeMirror-gutters,
+${SK} .CodeMirror-gutter,
+${SK} .CodeMirror-linenumbers {
+  background-color: var(--sk-code-gutter) !important;
+  border-right-color: var(--sk-border) !important;
+}
+${SK} .CodeMirror-scroll {
+  background-color: var(--sk-code-bg-light) !important;
+}
 ${SK} .CodeMirror-linenumber { color: var(--sk-code-lineno) !important; }
 ${SK} .CodeMirror-cursor { border-left-color: var(--sk-code-cursor) !important; }
 ${SK} .CodeMirror-selected, ${SK} .CodeMirror-line::selection,
