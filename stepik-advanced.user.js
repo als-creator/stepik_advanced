@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_advanced
-// @version      2.9.107
+// @version      2.9.108
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -1597,6 +1597,19 @@ ${SK} .learn-last-activity-dropdown__toggler .svg-icon,
 ${SK} .learn-last-activity-dropdown__icon {
   color: var(--sk-fg) !important;
 }
+/* 404 / error page */
+${SK} .content-error,
+${SK} .content-error__wrapper,
+${SK} .epic-error-code,
+${SK} .epic-error-text,
+${SK} .epic-error {
+  color: var(--sk-fg) !important;
+}
+${SK} .content-error a,
+${SK} .epic-link {
+  color: var(--sk-blue) !important;
+}
+
 /* подвал: сток красит фон хардкодом (#f6f6f6 у modern-варианта, тёмные
    ссылки #222), поэтому перекрываем фон и все тексты внутри.
    Тег <footer> есть и у компонентов окон (.modal-popup__footer) — им фон
