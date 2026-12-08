@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Stepik Dark Themes - Night, Catppuccin, Breeze, Tango
 // @namespace    https://github.com/als-creator/stepik_advanced
-// @version      2.9.108
+// @version      2.9.109
 // @updateURL    https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @downloadURL  https://raw.githubusercontent.com/als-creator/stepik_advanced/main/stepik-advanced.user.js
 // @description  Тёмные темы для stepik.org. Скрипт принудительно включает штатную ночную тему сайта (body[data-theme="night"]) и перекрашивает её дизайн-токены (--theme-color-*): Night (по умолчанию), Night Deep, Catppuccin Mocha/Macchiato/Frappe, Breeze Dark, Oblivion, Tango. Без «универсальной сетки», поэтому иконки, бейджи, прогресс-бары и плеер не ломаются. Плавающий переключатель тем, выбор запоминается.
@@ -931,6 +931,23 @@ ${SK}.sk-boot::after {
 }
 ${SK} ::selection { background: var(--sk-selection) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
 ${SK} input, ${SK} textarea, ${SK} select { caret-color: var(--sk-fg) !important; }
+${SK} input[type="text"],
+${SK} input[type="number"],
+${SK} input[type="email"],
+${SK} input[type="password"],
+${SK} input[type="search"],
+${SK} input[type="url"],
+${SK} input:not([type]),
+${SK} textarea,
+${SK} select {
+  background-color: var(--sk-panel-2, #2a2a2a) !important;
+  color: var(--sk-fg) !important;
+  border-color: var(--sk-border) !important;
+}
+${SK} input::placeholder,
+${SK} textarea::placeholder {
+  color: var(--sk-fg-muted, #888) !important;
+}
 ${SK} input[type="checkbox"], ${SK} input[type="radio"] {
   accent-color: var(--sk-accent) !important;
 }
@@ -1608,6 +1625,38 @@ ${SK} .epic-error {
 ${SK} .content-error a,
 ${SK} .epic-link {
   color: var(--sk-blue) !important;
+}
+
+/* Tilda-based pages (welcome.stepik.org etc.) */
+${SK} .t-body,
+${SK} .t-records,
+${SK} .r.t-rec,
+${SK} .t228,
+${SK} .t225,
+${SK} .t678,
+${SK} .t004,
+${SK} .t050,
+${SK} .t-text,
+${SK} .t-title,
+${SK} .t-descr,
+${SK} .t-uptitle,
+${SK} .t-name,
+${SK} .t-heading,
+${SK} .t-form,
+${SK} .t-form__inputsbox {
+  background-color: var(--sk-bg) !important;
+  color: var(--sk-fg) !important;
+}
+${SK} .t-input,
+${SK} .t-input-group input,
+${SK} .t-input-group textarea,
+${SK} .t-inputtextarea {
+  background-color: var(--sk-panel-2) !important;
+  color: var(--sk-fg) !important;
+  border-color: var(--sk-border) !important;
+}
+${SK} .t-btn:not([style*="background-color"]) {
+  border-color: var(--sk-border) !important;
 }
 
 /* подвал: сток красит фон хардкодом (#f6f6f6 у modern-варианта, тёмные
