@@ -3472,6 +3472,12 @@ ${SK} .vjs-control-bar .vjs-icon-placeholder {
 ${SK} .vjs-control-bar .vjs-button:hover,
 ${SK} .vjs-control-bar .vjs-button:hover .vjs-icon-placeholder {
   color: var(--sk-accent) !important;
+  background-color: var(--sk-panel-2) !important;
+}
+${SK} .vjs-control-bar .vjs-button:focus-visible,
+${SK} .vjs-control-bar .vjs-button:focus-visible .vjs-icon-placeholder {
+  outline: 2px solid var(--sk-accent) !important;
+  outline-offset: 2px !important;
 }
 ${SK} .vjs-play-progress,
 ${SK} .vjs-volume-level {
@@ -3479,6 +3485,20 @@ ${SK} .vjs-volume-level {
 }
 ${SK} .vjs-load-progress {
   background-color: var(--sk-accent-dark) !important;
+}
+/* Скорость и разрешение: сток видео.js красит акценты ярко-зеленым,
+   который на светлой подложке (light theme) теряется. Принудительно используем
+   наш токен --sk-accent с гарантированным контрастом: текст — всегда
+   var(--sk-fg), фон кнопки — var(--sk-panel-2). */
+${SK} .vjs-menu-button .vjs-button,
+${SK} .vjs-menu .vjs-button {
+  background-color: var(--sk-panel-2) !important;
+  color: var(--sk-fg) !important;
+}
+${SK} .vjs-menu-button .vjs-button:hover,
+${SK} .vjs-menu .vjs-button:hover {
+  background-color: var(--sk-panel-2) !important;
+  color: var(--sk-accent) !important;
 }
 
 /* ================= ЛОГОТИПЫ =================
